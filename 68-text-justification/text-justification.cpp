@@ -1,49 +1,67 @@
+
 class Solution {
 public:
     vector<string> fullJustify(vector<string>& words, int maxWidth) {
-        vector<string> result;
+
+        vector<string> ans;
         int n = words.size();
         int i = 0;
 
         while (i < n) {
-            int j = i + 1;
-            int lineChars = words[i].size();
 
-            while (j < n && lineChars + 1 + (int)words[j].size() <= maxWidth) {
-                lineChars += 1 + words[j].size();
-                ++j;
+            int j = i;
+            int letters = 0;
+
+            // Step 1: Find words that fit in this line
+            while (j < n &&
+                   letters + words[j].size() + (j - i) <= maxWidth) {
+
+                letters += words[j].size();
+                j++;
             }
 
-            int numWords = j - i;
-            int totalSpaces = maxWidth - (lineChars - (numWords - 1));
-            string line;
+            int gaps = j - i - 1;
+            string line = "";
 
-            if (j == n || numWords == 1) {
-                for (int k = i; k < j; ++k) {
+            // Step 2: Last line or single word
+            if (j == n || gaps == 0) {
+
+                for (int k = i; k < j; k++) {
                     line += words[k];
-                    if (k < j - 1) {
-                        line += ' ';
-                    }
+
+                    if (k < j - 1)
+                        line += " ";
                 }
-                line.append(maxWidth - line.size(), ' ');
-            } else {
-                int gaps = numWords - 1;
-                int baseSpaces = totalSpaces / gaps;
-                int extraSpaces = totalSpaces % gaps;
 
-                for (int k = i; k < j; ++k) {
+                line += string(maxWidth - line.size(), ' ');
+            }
+
+            // Step 3: Fully justify other lines
+            else {
+
+                int spaces = maxWidth - letters;
+                int each = spaces / gaps;
+                int extra = spaces % gaps;
+
+                for (int k = i; k < j; k++) {
+
                     line += words[k];
+
                     if (k < j - 1) {
-                        int spaces = baseSpaces + (k - i < extraSpaces ? 1 : 0);
-                        line.append(spaces, ' ');
+                        int count = each + (extra > 0 ? 1 : 0);
+
+                        line += string(count, ' ');
+
+                        if (extra > 0)
+                            extra--;
                     }
                 }
             }
 
-            result.push_back(line);
+            ans.push_back(line);
             i = j;
         }
 
-        return result;
+        return ans;
     }
 };
