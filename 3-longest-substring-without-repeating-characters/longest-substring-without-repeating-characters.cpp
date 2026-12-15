@@ -1,23 +1,19 @@
 class Solution {
 public:
     int lengthOfLongestSubstring(string s) {
-     if(s.size()==0) return 0;
-     map<char,int>mp;
-     int ans=1;
-     mp[s[0]]=1;
-     int i=0;
-     int j=0;
+        vector<int> lastSeen(128, -1);
+        int left = 0;
+        int maxLen = 0;
 
-     while(j<(s.size()-1)){
-        j+=1;
-
-        while(mp[s[j]]==1){
-            mp[s[i]]=0;
-            i++;
+        for (int right = 0; right < static_cast<int>(s.size()); ++right) {
+            unsigned char c = static_cast<unsigned char>(s[right]);
+            if (lastSeen[c] >= left) {
+                left = lastSeen[c] + 1;
+            }
+            lastSeen[c] = right;
+            maxLen = max(maxLen, right - left + 1);
         }
-        mp[s[j]]=1;
-        ans=max(ans,(j-i+1));
-     }
-     return ans;
+
+        return maxLen;
     }
 };
