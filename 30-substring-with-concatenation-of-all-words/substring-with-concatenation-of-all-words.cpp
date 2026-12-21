@@ -1,58 +1,43 @@
+#include <bits/stdc++.h>
+using namespace std;
 class Solution {
 public:
     vector<int> findSubstring(string s, vector<string>& words) {
-        vector<int> result;
-        if (s.empty() || words.empty()) {
-            return result;
-        }
-
-        int wordLen = static_cast<int>(words[0].size());
-        int wordCount = static_cast<int>(words.size());
-        int strLen = static_cast<int>(s.size());
-
-        if (strLen < wordLen * wordCount) {
-            return result;
-        }
-
-        unordered_map<string, int> targetFreq;
-        for (const string& w : words) {
-            ++targetFreq[w];
-        }
-
-        for (int offset = 0; offset < wordLen; ++offset) {
-            unordered_map<string, int> windowFreq;
-            int left = offset;
-            int matched = 0;
-
-            for (int right = offset; right + wordLen <= strLen; right += wordLen) {
-                string chunk = s.substr(right, wordLen);
-
-                if (targetFreq.count(chunk)) {
-                    ++windowFreq[chunk];
-                    ++matched;
-
-                    while (windowFreq[chunk] > targetFreq[chunk]) {
-                        string leftChunk = s.substr(left, wordLen);
-                        --windowFreq[leftChunk];
-                        --matched;
+        vector<int> res;
+        if (words.empty() || s.empty()) return res;
+        int wordLen = words[0].size();
+        int wordCount = words.size();
+        int totalLen = wordLen * wordCount;
+        if (s.size() < totalLen) return res;
+        unordered_map<string, int> target;
+        for (auto& w : words) target[w]++;
+        for (int i = 0; i < wordLen; ++i) {
+            int left = i, count = 0;
+            unordered_map<string, int> cur;
+            for (int j = i; j + wordLen <= (int)s.size(); j += wordLen) {
+                string sub = s.substr(j, wordLen);
+                if (target.count(sub)) {
+                    cur[sub]++; count++;
+                    while (cur[sub] > target[sub]) {
+                        string leftWord = s.substr(left, wordLen);
+                        cur[leftWord]--;
                         left += wordLen;
+                        count--;
                     }
-
-                    if (matched == wordCount) {
-                        result.push_back(left);
-                        string leftChunk = s.substr(left, wordLen);
-                        --windowFreq[leftChunk];
-                        --matched;
+                    if (count == wordCount) {
+                        res.push_back(left);
+                        string leftWord = s.substr(left, wordLen);
+                        cur[leftWord]--;
                         left += wordLen;
+                        count--;
                     }
                 } else {
-                    windowFreq.clear();
-                    matched = 0;
-                    left = right + wordLen;
+                    cur.clear();
+                    count = 0;
+                    left = j + wordLen;
                 }
             }
         }
-
-        return result;
+        return res;
     }
 };
