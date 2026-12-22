@@ -1,50 +1,34 @@
 class Solution {
 public:
     string minWindow(string s, string t) {
-        if (s.empty() || t.empty() || s.size() < t.size()) {
-            return "";
-        }
-
-        vector<int> need(128, 0);
-        int required = 0;
-        for (char c : t) {
-            unsigned char uc = static_cast<unsigned char>(c);
-            if (need[uc] == 0) {
-                ++required;
-            }
-            ++need[uc];
-        }
-
-        vector<int> window(128, 0);
-        int formed = 0;
-        int left = 0;
-        int bestLen = INT_MAX;
-        int bestStart = 0;
-
-        for (int right = 0; right < static_cast<int>(s.size()); ++right) {
-            unsigned char rc = static_cast<unsigned char>(s[right]);
-            ++window[rc];
-
-            if (need[rc] > 0 && window[rc] == need[rc]) {
-                ++formed;
+        int m = s.size(), n = t.size();
+        unordered_map<char, int> mp;
+        for(char ch : t) mp[ch]++;
+        int i = 0, j = 0;
+        int idx = -1, min_len = m + 1;
+        int cnt = 0;
+        while(j < m) {
+            if(mp[s[j]] > 0) {
+                cnt++;
             }
 
-            while (left <= right && formed == required) {
-                int currLen = right - left + 1;
-                if (currLen < bestLen) {
-                    bestLen = currLen;
-                    bestStart = left;
+            mp[s[j]]--;
+
+            while(i <= j && cnt == n) {
+                if(j - i + 1 < min_len) {
+                    idx = i;
+                    min_len = j - i + 1;
                 }
 
-                unsigned char lc = static_cast<unsigned char>(s[left]);
-                --window[lc];
-                if (need[lc] > 0 && window[lc] < need[lc]) {
-                    --formed;
-                }
-                ++left;
+                mp[s[i]]++;
+                if(mp[s[i]] > 0) cnt--;
+                i++;
             }
+            
+            j++;
         }
 
-        return bestLen == INT_MAX ? "" : s.substr(bestStart, bestLen);
+        if(idx == -1) return "";
+        return s.substr(idx, min_len);
     }
 };
