@@ -1,50 +1,38 @@
 class Solution {
 public:
     vector<int> spiralOrder(vector<vector<int>>& matrix) {
-     int n= matrix.size();
-     int m=matrix[0].size();
-     int total= n*m;
-     int count=0;
+        vector<int> result;
+        int top = 0;
+        int bottom = static_cast<int>(matrix.size()) - 1;
+        int left = 0;
+        int right = static_cast<int>(matrix[0].size()) - 1;
 
-     vector<int>ans;
-     int rowstart=0;
-     int rowend=n-1;
-     int colstart=0;
-     int colend=m-1;
+        while (top <= bottom && left <= right) {
+            for (int col = left; col <= right; ++col) {
+                result.push_back(matrix[top][col]);
+            }
+            ++top;
 
-     while(count<total){
-        //rowstart, colstart-->colend
-        for(int i=colstart; i<=colend;i++){
-            ans.push_back(matrix[rowstart][i]);
-            count+=1;
+            for (int row = top; row <= bottom; ++row) {
+                result.push_back(matrix[row][right]);
+            }
+            --right;
+
+            if (top <= bottom) {
+                for (int col = right; col >= left; --col) {
+                    result.push_back(matrix[bottom][col]);
+                }
+                --bottom;
+            }
+
+            if (left <= right) {
+                for (int row = bottom; row >= top; --row) {
+                    result.push_back(matrix[row][left]);
+                }
+                ++left;
+            }
         }
-        rowstart +=1;
-        if(count == total) break;
 
-        //colend, rowstart-->rowend
-        for(int i=rowstart; i<=rowend;i++){
-            ans.push_back(matrix[i][colend]);
-            count+=1;
-        }
-        colend -=1;
-        if(count == total) break; 
-
-        //rowend, colend-->colstart
-        for(int i=colend; i>=colstart;i--){
-            ans.push_back(matrix[rowend][i]);
-            count+=1;
-        }
-        rowend -=1;
-        if(count == total) break;
-
-        //colstart, rowend-->rowstart
-        for(int i=rowend; i>=rowstart;i--){
-            ans.push_back(matrix[i][colstart]);
-            count+=1;
-        }
-        colstart +=1;
-        if(count == total) break;                
-     }   
-     return ans;
+        return result;
     }
 };
