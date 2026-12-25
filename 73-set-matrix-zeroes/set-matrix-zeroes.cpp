@@ -1,31 +1,62 @@
 class Solution {
 public:
     void setZeroes(vector<vector<int>>& matrix) {
-        int m = static_cast<int>(matrix.size());
-        int n = static_cast<int>(matrix[0].size());
-        bool firstColZero = false;
-
-        for (int i = 0; i < m; ++i) {
-            if (matrix[i][0] == 0) {
-                firstColZero = true;
+        bool zeroFirstRow = false, zeroFirstColumn = false;
+        
+        //Check first row
+        for(int i = 0; i < matrix[0].size(); i++){
+            if(matrix[0][i]==0){
+                zeroFirstRow = true;
             }
-            for (int j = 1; j < n; ++j) {
-                if (matrix[i][j] == 0) {
-                    matrix[i][0] = 0;
+        }
+        
+        //Check first column
+        for(int i = 0; i < matrix.size(); i++){
+            if(matrix[i][0]==0){
+                zeroFirstColumn = true;
+            }
+        }
+        
+        //Check the rest and mark the first of each row and column for replacement later
+        for(int i = 0; i < matrix.size(); i++){
+            for(int j = 0; j < matrix[i].size(); j++){
+                if(matrix[i][j] == 0){
                     matrix[0][j] = 0;
+                    matrix[i][0] = 0;
                 }
             }
         }
-
-        for (int i = m - 1; i >= 0; --i) {
-            for (int j = n - 1; j >= 1; --j) {
-                if (matrix[i][0] == 0 || matrix[0][j] == 0) {
+        
+        //Row replacer
+        for(int i = 1; i < matrix.size(); i++){
+            if(matrix[i][0]==0){
+                for(int j = 0; j < matrix[i].size(); j++){
                     matrix[i][j] = 0;
                 }
             }
-            if (firstColZero) {
-                matrix[i][0] = 0;
+        }
+        
+        //Column replacer
+        for(int i = 1; i < matrix[0].size(); i++){
+            if(matrix[0][i]==0){
+                for(int j = 0; j < matrix.size(); j++){
+                    matrix[j][i] = 0;
+                }
             }
         }
+        
+        if(zeroFirstRow){
+            for(int i = 0; i < matrix[0].size(); i++){
+            matrix[0][i] = 0;
+            }
+        }
+        
+        if(zeroFirstColumn){
+            for(int i = 0; i < matrix.size(); i++){
+            matrix[i][0] = 0;
+            }
+        }
+        
+        
     }
 };
