@@ -1,44 +1,49 @@
 class Solution {
 public:
     void gameOfLife(vector<vector<int>>& board) {
-        int m = static_cast<int>(board.size());
-        int n = static_cast<int>(board[0].size());
+        vector<vector<int>> temp = board;
+        int m = board.size(), n = board[0].size();
 
-        // State encoding:
-        // 0: dead -> dead
-        // 1: live -> live
-        // 2: live -> dead
-        // 3: dead -> live
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < n; ++c) {
-                int liveNeighbors = 0;
+        for(int i = 0; i < m; i++){
+            for(int j = 0; j < n; j++){
+                int cell = board[i][j];
+                vector<int> v(8,-1);
+                
+                if(i-1 >= 0 && i-1 < m && j-1 >= 0 && j-1 < n) v[0] = board[i-1][j-1];
 
-                for (int dr = -1; dr <= 1; ++dr) {
-                    for (int dc = -1; dc <= 1; ++dc) {
-                        if (dr == 0 && dc == 0) {
-                            continue;
-                        }
-                        int nr = r + dr;
-                        int nc = c + dc;
-                        if (nr >= 0 && nr < m && nc >= 0 && nc < n &&
-                            (board[nr][nc] == 1 || board[nr][nc] == 2)) {
-                            ++liveNeighbors;
-                        }
+                if(i-1 >= 0 && i-1 < m) v[1] = board[i-1][j];
+
+                if(i-1 >= 0 && i-1 < m && j+1 >= 0 && j+1 < n) v[2] = board[i-1][j+1];
+
+                if(j-1 >= 0 && j-1 < n) v[3] = board[i][j-1];
+
+                if(j+1 >= 0 && j+1 < n) v[4] = board[i][j+1];
+
+                if(i+1 >= 0 && i+1 < m && j-1 >= 0 && j-1 < n) v[5] = board[i+1][j-1];
+
+                if(i+1 >= 0 && i+1 < m) v[6] = board[i+1][j];
+
+                if(i+1 >= 0 && i+1 < m && j+1 >= 0 && j+1 < n) v[7] = board[i+1][j+1];
+
+                int cnt1 = 0, cnt0 = 0;
+                for(auto &x : v) {
+                    if(i == 1 && j == 0) cout << x << endl;
+                    if(x != -1){
+                        if(x == 1) cnt1++;
+                        else cnt0++;
                     }
                 }
 
-                if (board[r][c] == 1 && (liveNeighbors < 2 || liveNeighbors > 3)) {
-                    board[r][c] = 2;
-                } else if (board[r][c] == 0 && liveNeighbors == 3) {
-                    board[r][c] = 3;
+                if(cell == 1){
+                    if(cnt1 < 2 || cnt1 > 3) temp[i][j] = 0;
+                    else if(cnt1 == 2 || cnt1 == 3) temp[i][j] = 1;
+                }
+                else{
+                    if(cnt1 == 3) temp[i][j] = 1;
                 }
             }
         }
-
-        for (int r = 0; r < m; ++r) {
-            for (int c = 0; c < n; ++c) {
-                board[r][c] %= 2;
-            }
-        }
+        board = temp;
+        return;
     }
 };
