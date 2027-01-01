@@ -1,16 +1,38 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
 class Solution {
 public:
     vector<int> twoSum(vector<int>& nums, int target) {
-        unordered_map<int, int> seen;
-        seen.reserve(nums.size());
 
-        for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
-            int complement = target - nums[i];
-            auto it = seen.find(complement);
-            if (it != seen.end()) {
-                return {it->second, i};
+        vector<pair<int, int>> arr;
+
+        // Store values with original indices
+        for (int i = 0; i < nums.size(); i++) {
+            arr.push_back({nums[i], i});
+        }
+
+        // Sort the array
+        sort(arr.begin(), arr.end());
+
+        int left = 0;
+        int right = arr.size() - 1;
+
+        while (left < right) {
+
+            int sum = arr[left].first + arr[right].first;
+
+            if (sum == target) {
+                return {arr[left].second, arr[right].second};
             }
-            seen[nums[i]] = i;
+            else if (sum < target) {
+                left++;
+            }
+            else {
+                right--;
+            }
         }
 
         return {};
